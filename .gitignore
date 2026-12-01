@@ -1,0 +1,7 @@
+# .NET build artifacts
+wallpaper-host/bin/
+wallpaper-host/obj/
+.vs/
+
+# Reference repository (cloned separately)
+Cassette-player-style-music-player/

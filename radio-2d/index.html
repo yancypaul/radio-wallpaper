@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cassette Radio 2D · Cartoon Wallpaper</title>
+<style>
+  :root {
+    --ink: #2b2420;
+    --bg-top: #dce8e0;
+    --bg-bot: #efe9dc;
+    --desk: #e5dccb;
+    --desk-edge: #cfc3ad;
+    --shell: #f5efe2;
+    --shell-shade: #e2d8c5;
+    --panel: #393b3f;
+    --panel-dark: #26282b;
+    --mint: #89b8a8;
+    --coral: #eb6b4c;
+    --coral-glow: rgba(235, 107, 76, 0.55);
+    --amber: #f4b956;
+    --amber-glow: rgba(244, 185, 86, 0.6);
+    --lcd-bg: #b9c9a6;
+    --lcd-ink: #263322;
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-bot) 68%);
+  }
+
+  /* 桌面背景与轻微卡通纸纹 */
+  .scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 24px;
+  }
+
+  .scene::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(43, 36, 32, 0.045) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+    pointer-events: none;
+  }
+
+  .desk-surface {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 30%;
+    background: linear-gradient(180deg, var(--desk) 0%, var(--desk-edge) 100%);
+    border-top: 4px solid var(--ink);
+    pointer-events: none;
+  }
+
+  /* 主容器缩放适配 */
+  .radio-stage {
+    position: relative;
+    width: min(860px, 78vw);
+    aspect-ratio: 860 / 520;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+
+  /* 悬浮提示气泡 */
+  .tooltip {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translate(-50%, -8px) scale(0.9);
+    background: var(--ink);
+    color: #fff9ee;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 2.5px solid #fff9ee;
+    box-shadow: 0 6px 16px rgba(43, 36, 32, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.24s var(--spring);
+    white-space: nowrap;
+    z-index: 20;
+  }
+
+  .tooltip.visible {
+    opacity: 1;
+    transform: translate(-50%, -18px) scale(1);
+  }
+
+  /* 卡通收音机外壳 */
+  .boombox {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 22px 0 rgba(43, 36, 32, 0.14));
+  }
+
+  /* 顶部天线 */
+  .antenna {
+    position: absolute;
+    right: 92px;
+    top: 8px;
+    width: 8px;
+    height: 135px;
+    background: linear-gradient(90deg, #f3f1eb 0%, #c6c1b7 100%);
+    border: 3px solid var(--ink);
+    border-radius: 6px;
+    transform-origin: bottom center;
+    transform: rotate(24deg);
+    z-index: 0;
+  }
+
+  .antenna::after {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 14px;
+    background: var(--coral);
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+  }
+
+  /* 提手 */
+  .handle {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 48%;
+    height: 58px;
+    border: 4px solid var(--ink);
+    border-bottom: none;
+    border-radius: 22px 22px 0 0;
+    background: linear-gradient(180deg, #4b4d52 0%, #34363a 100%);
+    box-shadow: inset 0 5px 0 rgba(255, 255, 255, 0.16);
+    z-index: 1;
+  }
+
+  .handle-cutout {
+    position: absolute;
+    top: 16px;
+    left: 24px;
+    right: 24px;
+    bottom: 0;
+    background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+    border: 4px solid var(--ink);
+    border-bottom: none;
+    border-radius: 14px 14px 0 0;
+  }
+
+  /* 机身主体 */
+  .body-shell {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 72px;
+    bottom: 24px;
+    background: linear-gradient(180deg, var(--shell) 0%, var(--shell-shade) 100%);
+    border: 4.5px solid var(--ink);
+    border-radius: 28px;
+    box-shadow:
+      inset 0 6px 0 rgba(255, 255, 255, 0.85),
+      inset 0 -8px 0 rgba(43, 36, 32, 0.08);
+    padding: 20px 26px 22px;
+    display: grid;
+    grid-template-columns: 1.05fr 1.35fr 1.05fr;
+    gap: 20px;
+    z-index: 2;
+  }
+
+  /* 底部胶垫脚 */
+  .foot {
+    position: absolute;
+    bottom: 8px;
+    width: 58px;
+    height: 18px;
+    background: var(--panel-dark);
+    border: 4px solid var(--ink);
+    border-radius: 8px;
+    z-index: 1;
+  }
+  .foot.left { left: 48px; }
+  .foot.right { right: 48px; }
+
+  /* 通用交互高光与放大动效 */
+  .interactive {
+    cursor: pointer;
+    transition:
+      transform 0.24s var(--spring),
+      filter 0.2s ease,
+      box-shadow 0.22s ease;
+    will-change: transform;
+  }
+
+  .interactive:hover,
+  .interactive.hovered {
+    transform: translateY(-2px) scale(1.09);
+    filter: drop-shadow(0 0 10px var(--amber-glow));
+    z-index: 10;
+  }
+
+  .interactive:active,
+  .interactive.pressing {
+    transform: translateY(2px) scale(0.95);
+    filter: drop-shadow(0 0 4px var(--amber-glow));
+  }
+
+  /* 左右声道区域 */
+  .side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+  }
+
+  /* 顶部控制条（旋钮 / 拨动开关） */
+  .top-bar {
+    height: 76px;
+    background: var(--panel);
+    border: 3.5px solid var(--ink);
+    border-radius: 16px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  /* 卡通旋钮 */
+  .knob-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .knob {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #ffffff 0%, #d8d1c2 65%, #b5ad9d 100%);
+    border: 3px solid var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .knob::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    border: 2px solid rgba(43, 36, 32, 0.18);
+  }
+
+  .knob-pointer {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    width: 4px;
+    height: 12px;
+    margin-left: -2px;
+    background: var(--coral);
+    border-radius: 2px;
+    transform-origin: 2px 13px;
+    transition: transform 0.16s var(--spring);
+  }
+
+  .knob-label {
+    font-size: 10px;
+    font-weight: 800;
+    color: #eae3d2;
+    letter-spacing: 0.6px;
+  }
+
+  /* 顶部拨动开关 */
+  .pill-switch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .switch-btn {
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: #53565c;
+    border: 3px solid var(--ink);
+    color: #f7f2e7;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    box-shadow: 0 3px 0 var(--ink);
+  }
+
+  .switch-btn.active {
+    background: var(--mint);
+    color: var(--ink);
+    box-shadow: 0 3px 0 var(--ink), 0 0 12px rgba(137, 184, 168, 0.65);
+  }
+
+  .switch-btn.coral.active {
+    background: var(--coral);
+    color: #fff9ee;
+    box-shadow: 0 3px 0 var(--ink), 0 0 12px var(--coral-glow);
+  }
+
+  /* 卡通扬声器 */
+  .speaker-box {
+    flex: 1;
+    background: var(--panel-dark);
+    border: 4px solid var(--ink);
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .speaker-ring {
+    width: 78%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #3f4247 0%, #27292d 70%, #1d1e21 100%);
+    border: 4px solid var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: transform 0.08s ease-out;
+  }
+
+  /* 喇叭网孔纹理 */
+  .speaker-ring::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background-image: radial-gradient(#17181b 2.2px, transparent 2.2px);
+    background-size: 10px 10px;
+    opacity: 0.75;
+  }
+
+  .speaker-cone {
+    width: 42%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #6a6d75 0%, #36383d 80%);
+    border: 3.5px solid var(--ink);
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+  }
+
+  .brand-badge {
+    position: absolute;
+    bottom: 10px;
+    right: 14px;
+    font-size: 10px;
+    font-weight: 900;
+    color: #9ba1a8;
+    letter-spacing: 1px;
+  }
+
+  /* 中央磁带舱与仪表区 */
+  .center-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+  }
+
+  /* VU 表 + LCD 显示屏 */
+  .meter-lcd-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    height: 82px;
+  }
+
+  .vu-meter {
+    background: linear-gradient(180deg, #ffe7b3 0%, #f7cb77 100%);
+    border: 3.5px solid var(--ink);
+    border-radius: 14px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 3px 8px rgba(173, 108, 22, 0.25);
+  }
+
+  .vu-meter.lit {
+    box-shadow:
+      inset 0 3px 10px rgba(255, 225, 145, 0.7),
+      0 0 14px rgba(244, 185, 86, 0.45);
+  }
+
+  .vu-scale {
+    position: absolute;
+    inset: 6px 10px 14px;
+    border-top: 2.5px dashed rgba(43, 36, 32, 0.45);
+    border-radius: 50% 50% 0 0;
+  }
+
+  .vu-tag {
+    position: absolute;
+    top: 6px;
+    left: 9px;
+    font-size: 9px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .vu-needle {
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    width: 3px;
+    height: 54px;
+    margin-left: -1.5px;
+    background: var(--coral);
+    border-radius: 2px;
+    transform-origin: bottom center;
+    transform: rotate(-42deg);
+    transition: transform 0.07s ease-out;
+  }
+
+  .vu-pivot {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    background: var(--ink);
+    border-radius: 50%;
+  }
+
+  /* LCD 屏幕 */
+  .lcd-screen {
+    grid-column: 1 / -1;
+    height: 44px;
+    background: var(--lcd-bg);
+    border: 3.5px solid var(--ink);
+    border-radius: 12px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: inset 0 3px 6px rgba(38, 51, 34, 0.22);
+    overflow: hidden;
+  }
+
+  .lcd-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--lcd-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+  }
+
+  .lcd-time {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--lcd-ink);
+    flex-shrink: 0;
+  }
+
+  /* 磁带舱窗口 */
+  .deck-window {
+    flex: 1;
+    background: var(--panel);
+    border: 4px solid var(--ink);
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.4);
+  }
+
+  .deck-window:hover {
+    transform: scale(1.025);
+    filter: drop-shadow(0 0 12px var(--amber-glow));
+  }
+
+  .cassette-body {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, #f3cb6c 0%, #dfa842 100%);
+    border: 3.5px solid var(--ink);
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45);
+  }
+
+  .cassette-label {
+    background: #fff8ea;
+    border: 2.5px solid var(--ink);
+    border-radius: 8px;
+    padding: 3px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .cassette-stripe {
+    width: 34px;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--coral) 50%, var(--mint) 50%);
+    border: 2px solid var(--ink);
+  }
+
+  .tape-cutout {
+    height: 54px;
+    background: #2b2927;
+    border: 3px solid var(--ink);
+    border-radius: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .reel {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #f8f3e8;
+    border: 3px solid var(--ink);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .reel-spokes {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  .reel-spokes::before,
+  .reel-spokes::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 24px;
+    height: 4px;
+    margin: -2px 0 0 -12px;
+    background: var(--ink);
+    border-radius: 2px;
+  }
+
+  .reel-spokes::after {
+    transform: rotate(90deg);
+  }
+
+  .reel-hub {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--coral);
+    border: 2.5px solid var(--ink);
+  }
+
+  .tape-window-bridge {
+    flex: 1;
+    height: 22px;
+    margin: 0 10px;
+    background: #3d3a36;
+    border: 2.5px solid var(--ink);
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tape-progress {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, var(--mint) 0%, var(--amber) 100%);
+    transition: width 0.15s linear;
+  }
+
+  /* 底部实体机械按键排 */
+  .transport-row {
+    height: 56px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+
+  .key-btn {
+    background: linear-gradient(180deg, #faf5eb 0%, #ded5c3 100%);
+    border: 3.5px solid var(--ink);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: var(--ink);
+    box-shadow: 0 5px 0 var(--ink);
+    position: relative;
+  }
+
+  .key-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+
+  .key-btn span {
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+  }
+
+  .key-btn.play-key {
+    background: linear-gradient(180deg, #ff8667 0%, var(--coral) 100%);
+    color: #fff9ee;
+  }
+
+  .key-btn:hover,
+  .key-btn.hovered {
+    transform: translateY(-4px) scale(1.1);
+    box-shadow: 0 8px 0 var(--ink), 0 0 16px var(--amber-glow);
+  }
+
+  .key-btn.play-key:hover {
+    box-shadow: 0 8px 0 var(--ink), 0 0 18px var(--coral-glow);
+  }
+
+  .key-btn:active,
+  .key-btn.pressed {
+    transform: translateY(3px) scale(0.96);
+    box-shadow: 0 2px 0 var(--ink);
+  }
+
+  .key-btn.pressed {
+    background: linear-gradient(180deg, #f4c668 0%, #e0a73d 100%);
+  }
+  .key-btn.play-key.pressed {
+    background: linear-gradient(180deg, #e55e3d 0%, #c84b2d 100%);
+  }
+
+  /* 电源指示灯 */
+  .power-led {
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #5b6358;
+    border: 2.5px solid var(--ink);
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .power-led.on {
+    background: #7bf08d;
+    box-shadow: 0 0 10px #7bf08d;
+  }
+
+  /* 桌面上的可爱小装饰（咖啡杯） */
+  .desk-mug {
+    position: absolute;
+    right: -82px;
+    bottom: 24px;
+    width: 58px;
+    height: 54px;
+    background: linear-gradient(180deg, #fffaf0 0%, #e6dcc8 100%);
+    border: 4px solid var(--ink);
+    border-radius: 8px 8px 18px 18px;
+    z-index: 2;
+  }
+
+  .desk-mug::before {
+    content: "";
+    position: absolute;
+    right: -18px;
+    top: 10px;
+    width: 14px;
+    height: 22px;
+    border: 4px solid var(--ink);
+    border-left: none;
+    border-radius: 0 12px 12px 0;
+  }
+
+  .steam {
+    position: absolute;
+    top: -22px;
+    left: 16px;
+    width: 8px;
+    height: 16px;
+    border-left: 3px solid rgba(43, 36, 32, 0.35);
+    border-radius: 50%;
+    animation: floatSteam 2.4s ease-in-out infinite;
+  }
+  .steam.s2 { left: 30px; animation-delay: 0.9s; }
+
+  @keyframes floatSteam {
+    0%, 100% { transform: translateY(0) scaleY(1); opacity: 0.2; }
+    50% { transform: translateY(-6px) scaleY(1.15); opacity: 0.65; }
+  }
+
+  input[type="file"] { display: none; }
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="desk-surface"></div>
+
+  <div class="radio-stage">
+    <div id="tooltip" class="tooltip"></div>
+
+    <div class="boombox">
+      <div class="antenna"></div>
+      <div class="handle"><div class="handle-cutout"></div></div>
+      <div class="foot left"></div>
+      <div class="foot right"></div>
+
+      <div class="body-shell">
+        <div id="powerLed" class="power-led"></div>
+
+        <!-- 左侧：旋钮 + 左声道喇叭 -->
+        <div class="side-col">
+          <div class="top-bar">
+            <div class="knob-wrap">
+              <div id="knobVol" class="knob interactive" data-tip="音量（点击或滚轮调节）" data-knob="vol">
+                <div class="knob-pointer"></div>
+              </div>
+              <span class="knob-label">VOL</span>
+            </div>
+            <div class="knob-wrap">
+              <div id="knobBass" class="knob interactive" data-tip="低音 BASS（点击或滚轮）" data-knob="bass">
+                <div class="knob-pointer"></div>
+              </div>
+              <span class="knob-label">BASS</span>
+            </div>
+            <div class="knob-wrap">
+              <div id="knobTreble" class="knob interactive" data-tip="高音 TREBLE（点击或滚轮）" data-knob="treble">
+                <div class="knob-pointer"></div>
+              </div>
+              <span class="knob-label">TREBLE</span>
+            </div>
+          </div>
+
+          <div class="speaker-box">
+            <div id="speakerL" class="speaker-ring">
+              <div class="speaker-cone"></div>
+            </div>
+            <span class="brand-badge">L · CH</span>
+          </div>
+        </div>
+
+        <!-- 中央：VU表 + LCD屏 + 磁带仓 + 6个机械按键 -->
+        <div class="center-col">
+          <div class="meter-lcd-row">
+            <div id="vuBoxL" class="vu-meter">
+              <div class="vu-scale"></div>
+              <span class="vu-tag">VU L</span>
+              <div id="needleL" class="vu-needle"></div>
+              <div class="vu-pivot"></div>
+            </div>
+            <div id="vuBoxR" class="vu-meter">
+              <div class="vu-scale"></div>
+              <span class="vu-tag">VU R</span>
+              <div id="needleR" class="vu-needle"></div>
+              <div class="vu-pivot"></div>
+            </div>
+          </div>
+
+          <div class="lcd-screen">
+            <div id="lcdTitle" class="lcd-title">STANDBY · 点击 ▶ 试听或 ⏏ 导入音乐</div>
+            <div id="lcdTime" class="lcd-time">00:00 / 00:00</div>
+          </div>
+
+          <div id="deckWindow" class="deck-window interactive" data-tip="点击导入本地音乐（MP3 / WAV / FLAC）">
+            <div class="cassette-body">
+              <div class="cassette-label">
+                <span id="tapeLabel">SIDE A · CARTOON C-60</span>
+                <div class="cassette-stripe"></div>
+              </div>
+              <div class="tape-cutout">
+                <div class="reel"><div id="reelL" class="reel-spokes"></div><div class="reel-hub"></div></div>
+                <div class="tape-window-bridge"><div id="tapeProgress" class="tape-progress"></div></div>
+                <div class="reel"><div id="reelR" class="reel-spokes"></div><div class="reel-hub"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="transport-row">
+            <button id="btnPrev" class="key-btn interactive" data-tip="上一首" title="上一首">
+              <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              <span>PREV</span>
+            </button>
+            <button id="btnPlay" class="key-btn play-key interactive" data-tip="播放" title="播放">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <span>PLAY</span>
+            </button>
+            <button id="btnPause" class="key-btn interactive" data-tip="暂停" title="暂停">
+              <svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span>PAUSE</span>
+            </button>
+            <button id="btnStop" class="key-btn interactive" data-tip="停止" title="停止">
+              <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
+              <span>STOP</span>
+            </button>
+            <button id="btnNext" class="key-btn interactive" data-tip="下一首" title="下一首">
+              <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              <span>NEXT</span>
+            </button>
+            <button id="btnEject" class="key-btn interactive" data-tip="导入本地歌曲" title="导入本地歌曲">
+              <svg viewBox="0 0 24 24"><path d="M5 17h14v2H5zm7-12L5.33 15h13.34z"/></svg>
+              <span>LOAD</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 右侧：开关 + 右声道喇叭 -->
+        <div class="side-col">
+          <div class="top-bar">
+            <div class="pill-switch">
+              <button id="btnLoop" class="switch-btn interactive" data-tip="循环播放开关">LOOP</button>
+            </div>
+            <div class="pill-switch">
+              <button id="btnMute" class="switch-btn coral interactive" data-tip="静音开关">MUTE</button>
+            </div>
+            <div class="pill-switch">
+              <button id="btnDemo" class="switch-btn active interactive" data-tip="切换内置 Lo-Fi 试听磁带">DEMO</button>
+            </div>
+          </div>
+
+          <div class="speaker-box">
+            <div id="speakerR" class="speaker-ring">
+              <div class="speaker-cone"></div>
+            </div>
+            <span class="brand-badge">R · CH</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="desk-mug interactive" data-tip="热咖啡 · 祝你听歌愉快">
+        <div class="steam"></div>
+        <div class="steam s2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input id="fileInput" type="file" multiple accept="audio/*" />
+
+<script>
+(() => {
+  const tooltip = document.getElementById('tooltip');
+  const lcdTitle = document.getElementById('lcdTitle');
+  const lcdTime = document.getElementById('lcdTime');
+  const tapeLabel = document.getElementById('tapeLabel');
+  const tapeProgress = document.getElementById('tapeProgress');
+  const powerLed = document.getElementById('powerLed');
+  const reelL = document.getElementById('reelL');
+  const reelR = document.getElementById('reelR');
+  const needleL = document.getElementById('needleL');
+  const needleR = document.getElementById('needleR');
+  const vuBoxL = document.getElementById('vuBoxL');
+  const vuBoxR = document.getElementById('vuBoxR');
+  const speakerL = document.getElementById('speakerL');
+  const speakerR = document.getElementById('speakerR');
+  const fileInput = document.getElementById('fileInput');
+
+  const btnPlay = document.getElementById('btnPlay');
+  const btnPause = document.getElementById('btnPause');
+  const btnStop = document.getElementById('btnStop');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const btnEject = document.getElementById('btnEject');
+  const btnLoop = document.getElementById('btnLoop');
+  const btnMute = document.getElementById('btnMute');
+  const btnDemo = document.getElementById('btnDemo');
+  const deckWindow = document.getElementById('deckWindow');
+
+  // 悬停提示气泡
+  document.querySelectorAll('.interactive[data-tip]').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      tooltip.textContent = el.dataset.tip;
+      tooltip.classList.add('visible');
+    });
+    el.addEventListener('mouseleave', () => {
+      tooltip.classList.remove('visible');
+    });
+  });
+
+  // Web Audio 音频引擎
+  let ctx = null, gainNode = null, bassFilter = null, trebleFilter = null;
+  let analyserL = null, analyserR = null, splitter = null;
+  let audioEl = new Audio();
+  audioEl.crossOrigin = 'anonymous';
+  let mediaSrc = null;
+
+  const state = {
+    playing: false,
+    paused: false,
+    loop: true,
+    muted: false,
+    demoMode: true,
+    volume: 0.72,
+    bass: 0.5,
+    treble: 0.5,
+    tracks: [],
+    index: 0,
+    demoTime: 0,
+    demoTimer: null,
+    reelAngle: 0,
+    smoothL: 0,
+    smoothR: 0
+  };
+
+  function ensureAudio() {
+    if (ctx) {
+      if (ctx.state === 'suspended') ctx.resume();
+      return;
+    }
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    bassFilter = ctx.createBiquadFilter();
+    bassFilter.type = 'lowshelf';
+    bassFilter.frequency.value = 180;
+
+    trebleFilter = ctx.createBiquadFilter();
+    trebleFilter.type = 'highshelf';
+    trebleFilter.frequency.value = 3200;
+
+    gainNode = ctx.createGain();
+    splitter = ctx.createChannelSplitter(2);
+    analyserL = ctx.createAnalyser();
+    analyserR = ctx.createAnalyser();
+    analyserL.fftSize = 256;
+    analyserR.fftSize = 256;
+
+    bassFilter.connect(trebleFilter);
+    trebleFilter.connect(gainNode);
+    gainNode.connect(ctx.destination);
+    gainNode.connect(splitter);
+    splitter.connect(analyserL, 0);
+    splitter.connect(analyserR, 1);
+
+    mediaSrc = ctx.createMediaElementSource(audioEl);
+    mediaSrc.connect(bassFilter);
+    applyAudioParams();
+  }
+
+  function applyAudioParams() {
+    if (!ctx) return;
+    gainNode.gain.setTargetAtTime(state.muted ? 0 : state.volume, ctx.currentTime, 0.02);
+    bassFilter.gain.setTargetAtTime((state.bass - 0.5) * 18, ctx.currentTime, 0.02);
+    trebleFilter.gain.setTargetAtTime((state.treble - 0.5) * 18, ctx.currentTime, 0.02);
+  }
+
+  // 内置 Lo-Fi 卡通磁带试听合成器
+  const lofiChords = [
+    [261.63, 329.63, 392.00, 493.88],
+    [220.00, 261.63, 329.63, 392.00],
+    [174.61, 220.00, 261.63, 349.23],
+    [196.00, 246.94, 293.66, 392.00]
+  ];
+  let stepIdx = 0;
+
+  function triggerDemoStep() {
+    if (!state.playing || !state.demoMode || !ctx) return;
+    const chord = lofiChords[Math.floor(stepIdx / 4) % lofiChords.length];
+    const now = ctx.currentTime;
+
+    if (stepIdx % 4 === 0) {
+      chord.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.055, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 1.5);
+        osc.connect(g);
+        g.connect(bassFilter);
+        osc.start(now);
+        osc.stop(now + 1.55);
+      });
+    }
+
+    // 轻柔鼓点
+    if (stepIdx % 2 === 0) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(stepIdx % 4 === 0 ? 115 : 170, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+      g.gain.setValueAtTime(stepIdx % 4 === 0 ? 0.16 : 0.08, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(g);
+      g.connect(bassFilter);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    }
+
+    stepIdx++;
+    state.demoTime = (state.demoTime + 0.45) % 60;
+  }
+
+  function startDemoLoop() {
+    stopDemoLoop();
+    triggerDemoStep();
+    state.demoTimer = setInterval(triggerDemoStep, 450);
+  }
+
+  function stopDemoLoop() {
+    if (state.demoTimer) {
+      clearInterval(state.demoTimer);
+      state.demoTimer = null;
+    }
+  }
+
+  function fmt(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '00:00';
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = Math.floor(sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function updateUI() {
+    btnPlay.classList.toggle('pressed', state.playing);
+    btnPause.classList.toggle('pressed', state.paused);
+    btnLoop.classList.toggle('active', state.loop);
+    btnMute.classList.toggle('active', state.muted);
+    btnDemo.classList.toggle('active', state.demoMode);
+    powerLed.classList.toggle('on', state.playing);
+    vuBoxL.classList.toggle('lit', state.playing);
+    vuBoxR.classList.toggle('lit', state.playing);
+
+    if (state.demoMode) {
+      tapeLabel.textContent = 'SIDE A · LO-FI DEMO C-60';
+      lcdTitle.textContent = state.playing ? '▶ LO-FI CASSETTE DEMO' : (state.paused ? '⏸ DEMO PAUSED' : 'STANDBY · LO-FI DEMO');
+    } else if (state.tracks.length) {
+      const tr = state.tracks[state.index];
+      tapeLabel.textContent = `TAPE ${String(state.index + 1).padStart(2, '0')} · ${tr.name}`;
+      lcdTitle.textContent = `${state.playing ? '▶ ' : state.paused ? '⏸ ' : ''}${tr.name}`;
+    } else {
+      tapeLabel.textContent = 'NO TAPE · 点击 LOAD 导入';
+      lcdTitle.textContent = '请点击 LOAD 或磁带仓导入本地音乐';
+    }
+  }
+
+  function playCurrent() {
+    ensureAudio();
+    if (!state.demoMode && !state.tracks.length) {
+      fileInput.click();
+      return;
+    }
+    state.playing = true;
+    state.paused = false;
+    if (state.demoMode) {
+      audioEl.pause();
+      startDemoLoop();
+    } else {
+      stopDemoLoop();
+      const tr = state.tracks[state.index];
+      if (audioEl.src !== tr.url) audioEl.src = tr.url;
+      audioEl.play().catch(() => {});
+    }
+    updateUI();
+  }
+
+  function pauseCurrent() {
+    if (!state.playing) return;
+    state.playing = false;
+    state.paused = true;
+    stopDemoLoop();
+    audioEl.pause();
+    updateUI();
+  }
+
+  function stopCurrent() {
+    state.playing = false;
+    state.paused = false;
+    state.demoTime = 0;
+    stopDemoLoop();
+    audioEl.pause();
+    audioEl.currentTime = 0;
+    updateUI();
+  }
+
+  function switchTrack(dir) {
+    if (state.demoMode || !state.tracks.length) return;
+    state.index = (state.index + dir + state.tracks.length) % state.tracks.length;
+    audioEl.src = state.tracks[state.index].url;
+    if (state.playing) playCurrent();
+    else updateUI();
+  }
+
+  btnPlay.addEventListener('click', playCurrent);
+  btnPause.addEventListener('click', () => (state.playing ? pauseCurrent() : playCurrent()));
+  btnStop.addEventListener('click', stopCurrent);
+  btnPrev.addEventListener('click', () => switchTrack(-1));
+  btnNext.addEventListener('click', () => switchTrack(1));
+  btnEject.addEventListener('click', () => fileInput.click());
+  deckWindow.addEventListener('click', () => fileInput.click());
+
+  btnLoop.addEventListener('click', () => {
+    state.loop = !state.loop;
+    audioEl.loop = state.loop && state.tracks.length === 1;
+    updateUI();
+  });
+
+  btnMute.addEventListener('click', () => {
+    state.muted = !state.muted;
+    applyAudioParams();
+    updateUI();
+  });
+
+  btnDemo.addEventListener('click', () => {
+    if (!state.demoMode) {
+      state.demoMode = true;
+      audioEl.pause();
+      if (state.playing) startDemoLoop();
+    } else if (state.tracks.length) {
+      state.demoMode = false;
+      stopDemoLoop();
+      if (state.playing) playCurrent();
+    }
+    updateUI();
+  });
+
+  audioEl.addEventListener('ended', () => {
+    if (state.loop && state.tracks.length > 0) switchTrack(1);
+    else stopCurrent();
+  });
+
+  fileInput.addEventListener('change', () => {
+    const files = [...fileInput.files];
+    if (!files.length) return;
+    state.tracks.forEach(t => URL.revokeObjectURL(t.url));
+    state.tracks = files.map(f => ({
+      name: f.name.replace(/\.[^/.]+$/, ''),
+      url: URL.createObjectURL(f)
+    }));
+    state.index = 0;
+    state.demoMode = false;
+    playCurrent();
+  });
+
+  // 旋钮交互（点击增减 + 滚轮调节）
+  const knobEls = {
+    vol: document.getElementById('knobVol'),
+    bass: document.getElementById('knobBass'),
+    treble: document.getElementById('knobTreble')
+  };
+  const knobMap = { vol: 'volume', bass: 'bass', treble: 'treble' };
+
+  function renderKnobs() {
+    for (const [k, el] of Object.entries(knobEls)) {
+      const v = state[knobMap[k]];
+      const deg = (v - 0.5) * 260;
+      el.querySelector('.knob-pointer').style.transform = `rotate(${deg}deg)`;
+    }
+  }
+
+  Object.entries(knobEls).forEach(([k, el]) => {
+    const key = knobMap[k];
+    el.addEventListener('wheel', e => {
+      e.preventDefault();
+      state[key] = Math.max(0, Math.min(1, state[key] - Math.sign(e.deltaY) * 0.06));
+      applyAudioParams();
+      renderKnobs();
+    }, { passive: false });
+
+    el.addEventListener('click', () => {
+      state[key] = state[key] >= 0.95 ? 0.1 : Math.min(1, state[key] + 0.15);
+      applyAudioParams();
+      renderKnobs();
+    });
+  });
+
+  // 60/120fps 动画循环（磁带转动、VU表指针、喇叭低频微震）
+  const bufL = new Uint8Array(128);
+  const bufR = new Uint8Array(128);
+  let lastT = performance.now();
+
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (window.__wallpaperSleeping) { lastT = now; return; }
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    let lvL = 0, lvR = 0;
+    if (state.playing && analyserL && analyserR) {
+      analyserL.getByteTimeDomainData(bufL);
+      analyserR.getByteTimeDomainData(bufR);
+      let sL = 0, sR = 0;
+      for (let i = 0; i < bufL.length; i++) {
+        sL += ((bufL[i] - 128) / 128) ** 2;
+        sR += ((bufR[i] - 128) / 128) ** 2;
+      }
+      lvL = Math.min(1, Math.sqrt(sL / bufL.length) * 3.8);
+      lvR = Math.min(1, Math.sqrt(sR / bufR.length) * 3.8);
+    }
+
+    state.smoothL += (lvL - state.smoothL) * Math.min(1, dt * 16);
+    state.smoothR += (lvR - state.smoothR) * Math.min(1, dt * 16);
+
+    needleL.style.transform = `rotate(${-42 + state.smoothL * 84}deg)`;
+    needleR.style.transform = `rotate(${-42 + state.smoothR * 84}deg)`;
+
+    const bumpL = 1 + state.smoothL * 0.045;
+    const bumpR = 1 + state.smoothR * 0.045;
+    speakerL.style.transform = `scale(${bumpL.toFixed(4)})`;
+    speakerR.style.transform = `scale(${bumpR.toFixed(4)})`;
+
+    if (state.playing) {
+      state.reelAngle = (state.reelAngle + dt * 145) % 360;
+      reelL.style.transform = `rotate(${state.reelAngle}deg)`;
+      reelR.style.transform = `rotate(${state.reelAngle * 1.15}deg)`;
+    }
+
+    if (state.demoMode) {
+      lcdTime.textContent = `${fmt(state.demoTime)} / 01:00`;
+      tapeProgress.style.width = `${(state.demoTime / 60) * 100}%`;
+    } else if (state.tracks.length) {
+      const cur = audioEl.currentTime || 0;
+      const dur = audioEl.duration || 0;
+      lcdTime.textContent = `${fmt(cur)} / ${fmt(dur)}`;
+      tapeProgress.style.width = dur > 0 ? `${(cur / dur) * 100}%` : '0%';
+    } else {
+      lcdTime.textContent = '00:00 / 00:00';
+      tapeProgress.style.width = '0%';
+    }
+  }
+
+  renderKnobs();
+  updateUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
