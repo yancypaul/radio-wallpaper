@@ -21,6 +21,7 @@ public sealed class WallpaperForm : Form
     private IntPtr _mouseHook = IntPtr.Zero;
     private LowLevelMouseProc? _mouseProc;
     private bool _paused = false;
+    private bool _wasOnDesktop = false;
     private long _lastMoveTick = 0;
     private IntPtr _cachedRenderHwnd = IntPtr.Zero;
 
@@ -219,17 +220,39 @@ public sealed class WallpaperForm : Form
             bool isClick = msg == WM_LBUTTONDOWN || msg == WM_LBUTTONUP ||
                            msg == WM_RBUTTONDOWN || msg == WM_RBUTTONUP;
             bool isWheel = msg == WM_MOUSEWHEEL;
+            bool onDesktop = (isMove || isClick || isWheel) && IsPointOnDesktop(hookStruct.pt);
 
-            if ((isMove || isClick || isWheel) && IsPointOnDesktop(hookStruct.pt))
+            if (isMove)
             {
-                if (isMove)
-                {
-                    long nowTick = Environment.TickCount64;
-                    if (nowTick - _lastMoveTick < 8)
-                        return CallNextHookEx(_mouseHook, nCode, wParam, lParam);
-                    _lastMoveTick = nowTick;
-                }
+                long nowTick = Environment.TickCount64;
+                if (nowTick - _lastMoveTick < 16)
+                    return CallNextHookEx(_mouseHook, nCode, wParam, lParam);
+                _lastMoveTick = nowTick;
 
+                if (onDesktop)
+                {
+                    _wasOnDesktop = true;
+                    var hoverPt = hookStruct.pt;
+                    ScreenToClient(_webView.Handle, ref hoverPt);
+                    BeginInvoke(() =>
+                    {
+                        try { _webView.CoreWebView2?.PostWebMessageAsString($"{hoverPt.X},{hoverPt.Y}"); }
+                        catch { }
+                    });
+                }
+                else if (_wasOnDesktop)
+                {
+                    _wasOnDesktop = false;
+                    BeginInvoke(() =>
+                    {
+                        try { _webView.CoreWebView2?.PostWebMessageAsString("-1,-1"); }
+                        catch { }
+                    });
+                }
+            }
+
+            if (onDesktop)
+            {
                 IntPtr targetHwnd = GetRenderWidgetHwnd();
                 if (targetHwnd != IntPtr.Zero)
                 {
@@ -240,7 +263,7 @@ public sealed class WallpaperForm : Form
                         IntPtr wheelLParam = MakeLParam(hookStruct.pt.X, hookStruct.pt.Y);
                         PostMessage(targetHwnd, WM_MOUSEWHEEL, wheelWParam, wheelLParam);
                     }
-                    else
+                    else if (isClick)
                     {
                         var clientPt = hookStruct.pt;
                         ScreenToClient(targetHwnd, ref clientPt);

@@ -38,10 +38,10 @@
     height: 100%;
     overflow: hidden;
     font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-bot) 68%);
+    background: #3d2a49;
   }
 
-  /* 桌面背景与轻微卡通纸纹 */
+  /* 室内暮色墙面与整体场景 */
   .scene {
     position: relative;
     width: 100%;
@@ -50,26 +50,192 @@
     align-items: center;
     justify-content: center;
     padding-bottom: 24px;
+    background: radial-gradient(circle at 50% 38%, #6d466d 0%, #4b3154 52%, #2f1f39 100%);
   }
 
-  .scene::before {
-    content: "";
+  /* 后方的夕阳大窗户 */
+  .window-backdrop {
+    position: absolute;
+    top: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(1080px, 76vw);
+    height: 67%;
+    background: linear-gradient(
+      180deg,
+      #3b2560 0%,
+      #773f7e 26%,
+      #c65a8e 54%,
+      #f28489 78%,
+      #ffbd82 100%
+    );
+    border: 6px solid var(--ink);
+    border-radius: 18px 18px 4px 4px;
+    box-shadow:
+      0 0 0 10px #5e415e,
+      0 0 0 14px var(--ink),
+      0 0 70px rgba(242, 132, 137, 0.35);
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* 夕阳余晖太阳 */
+  .sunset-sun {
+    position: absolute;
+    left: 58%;
+    bottom: 18%;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff3c4 0%, #ffb677 55%, rgba(255, 132, 132, 0) 75%);
+    box-shadow: 0 0 60px 20px rgba(255, 166, 130, 0.55);
+  }
+
+  /* 微弱星点 */
+  .sunset-stars {
+    position: absolute;
+    inset: 0 0 55% 0;
+    background-image:
+      radial-gradient(2px 2px at 14% 22%, rgba(255, 244, 255, 0.85), transparent),
+      radial-gradient(1.5px 1.5px at 29% 14%, rgba(255, 244, 255, 0.7), transparent),
+      radial-gradient(2px 2px at 46% 28%, rgba(255, 244, 255, 0.75), transparent),
+      radial-gradient(1.5px 1.5px at 72% 16%, rgba(255, 244, 255, 0.85), transparent),
+      radial-gradient(2px 2px at 86% 26%, rgba(255, 244, 255, 0.7), transparent),
+      radial-gradient(1.5px 1.5px at 92% 11%, rgba(255, 244, 255, 0.65), transparent);
+  }
+
+  /* 粉紫卡通云朵 */
+  .cloud {
+    position: absolute;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 188, 198, 0.72) 0%, rgba(169, 97, 157, 0.55) 100%);
+    filter: blur(0.5px);
+    animation: driftCloud 36s linear infinite;
+  }
+  .cloud.c1 { width: 220px; height: 34px; top: 22%; left: 10%; }
+  .cloud.c2 { width: 170px; height: 26px; top: 34%; left: 62%; animation-duration: 46s; animation-delay: -12s; }
+  .cloud.c3 { width: 260px; height: 30px; top: 48%; left: 26%; animation-duration: 52s; animation-delay: -24s; opacity: 0.7; }
+
+  @keyframes driftCloud {
+    0%   { transform: translateX(-20px); }
+    50%  { transform: translateX(28px); }
+    100% { transform: translateX(-20px); }
+  }
+
+  /* 窗外远景剪影（远山/城市天际线） */
+  .skyline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 22%;
+    background:
+      linear-gradient(180deg, transparent 0%, rgba(56, 30, 68, 0.85) 100%);
+  }
+  .skyline svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* 窗户十字木框 */
+  .window-mullions {
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(43, 36, 32, 0.045) 1.5px, transparent 1.5px);
-    background-size: 22px 22px;
     pointer-events: none;
   }
+  .window-mullions::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 12px;
+    margin-left: -6px;
+    background: #5e415e;
+    border-left: 3.5px solid var(--ink);
+    border-right: 3.5px solid var(--ink);
+  }
+  .window-mullions::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 46%;
+    height: 12px;
+    background: #5e415e;
+    border-top: 3.5px solid var(--ink);
+    border-bottom: 3.5px solid var(--ink);
+  }
 
+  /* 窗帘与斜射进屋的夕阳暖光 */
+  .curtain {
+    position: absolute;
+    top: -4px;
+    bottom: 0;
+    width: 78px;
+    background: linear-gradient(90deg, #4b2d52 0%, #71446b 65%, #553459 100%);
+    border-bottom: 4px solid var(--ink);
+  }
+  .curtain.left {
+    left: 0;
+    border-right: 4px solid var(--ink);
+    border-radius: 0 0 28px 0;
+  }
+  .curtain.right {
+    right: 0;
+    border-left: 4px solid var(--ink);
+    border-radius: 0 0 0 28px;
+  }
+
+  .sunbeam {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      125deg,
+      rgba(255, 173, 152, 0.18) 12%,
+      rgba(227, 118, 168, 0.08) 48%,
+      transparent 75%
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* 木质书桌 */
   .desk-surface {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 30%;
-    background: linear-gradient(180deg, var(--desk) 0%, var(--desk-edge) 100%);
-    border-top: 4px solid var(--ink);
+    height: 31%;
+    background: linear-gradient(180deg, #b87856 0%, #965b3f 24%, #75422d 100%);
+    border-top: 5px solid var(--ink);
+    box-shadow:
+      inset 0 6px 0 rgba(255, 190, 168, 0.38),
+      inset 0 18px 32px rgba(235, 128, 146, 0.16);
     pointer-events: none;
+    z-index: 1;
+  }
+
+  .desk-surface::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 22px;
+    height: 4px;
+    background: rgba(43, 36, 32, 0.18);
+  }
+
+  /* 桌面木纹装饰 */
+  .desk-grain {
+    position: absolute;
+    inset: 34px 0 0 0;
+    background-image:
+      radial-gradient(ellipse 180px 10px at 22% 35%, rgba(43, 36, 32, 0.12), transparent 70%),
+      radial-gradient(ellipse 240px 12px at 78% 58%, rgba(43, 36, 32, 0.12), transparent 70%),
+      radial-gradient(ellipse 140px 8px at 52% 80%, rgba(255, 198, 170, 0.08), transparent 70%);
   }
 
   /* 主容器缩放适配 */
@@ -115,7 +281,6 @@
     position: relative;
     width: 100%;
     height: 100%;
-    filter: drop-shadow(0 22px 0 rgba(43, 36, 32, 0.14));
   }
 
   /* 顶部天线 */
@@ -168,7 +333,7 @@
     left: 24px;
     right: 24px;
     bottom: 0;
-    background: linear-gradient(175deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+    background: rgba(145, 76, 128, 0.55);
     border: 4px solid var(--ink);
     border-bottom: none;
     border-radius: 14px 14px 0 0;
@@ -739,7 +904,7 @@
     left: 16px;
     width: 8px;
     height: 16px;
-    border-left: 3px solid rgba(43, 36, 32, 0.35);
+    border-left: 3px solid rgba(255, 222, 210, 0.65);
     border-radius: 50%;
     animation: floatSteam 2.4s ease-in-out infinite;
   }
@@ -755,7 +920,24 @@
 </head>
 <body>
 <div class="scene">
-  <div class="desk-surface"></div>
+  <div class="window-backdrop">
+    <div class="sunset-stars"></div>
+    <div class="sunset-sun"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="skyline">
+      <svg viewBox="0 0 1000 120" preserveAspectRatio="none">
+        <path d="M0,120 L0,78 L55,78 L55,52 L110,52 L110,85 L165,85 L165,40 L215,40 L215,72 L290,72 L290,56 L340,56 L340,86 L430,86 L430,62 L490,62 L490,88 L560,88 L560,46 L620,46 L620,76 L710,76 L710,36 L765,36 L765,68 L840,68 L840,50 L910,50 L910,80 L965,80 L965,60 L1000,60 L1000,120 Z" fill="#3a2047" opacity="0.82"/>
+        <path d="M0,120 Q180,82 360,104 T720,96 T1000,106 L1000,120 Z" fill="#2a1536"/>
+      </svg>
+    </div>
+    <div class="window-mullions"></div>
+    <div class="curtain left"></div>
+    <div class="curtain right"></div>
+  </div>
+  <div class="sunbeam"></div>
+  <div class="desk-surface"><div class="desk-grain"></div></div>
 
   <div class="radio-stage">
     <div id="tooltip" class="tooltip"></div>
@@ -926,16 +1108,45 @@
   const btnDemo = document.getElementById('btnDemo');
   const deckWindow = document.getElementById('deckWindow');
 
-  // 悬停提示气泡
-  document.querySelectorAll('.interactive[data-tip]').forEach(el => {
-    el.addEventListener('mouseenter', () => {
-      tooltip.textContent = el.dataset.tip;
-      tooltip.classList.add('visible');
-    });
-    el.addEventListener('mouseleave', () => {
+  // 悬停提示气泡与无焦点桌面悬停高亮
+  let currentHover = null;
+  function setHoverTarget(el) {
+    if (el === currentHover) return;
+    if (currentHover) currentHover.classList.remove('hovered');
+    currentHover = el;
+    if (currentHover) {
+      currentHover.classList.add('hovered');
+      if (currentHover.dataset.tip) {
+        tooltip.textContent = currentHover.dataset.tip;
+        tooltip.classList.add('visible');
+      }
+    } else {
       tooltip.classList.remove('visible');
+    }
+  }
+
+  document.querySelectorAll('.interactive[data-tip]').forEach(el => {
+    el.addEventListener('mouseenter', () => setHoverTarget(el));
+    el.addEventListener('mouseleave', () => {
+      if (currentHover === el) setHoverTarget(null);
     });
   });
+
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener('message', e => {
+      if (typeof e.data !== 'string') return;
+      const parts = e.data.split(',');
+      if (parts.length !== 2) return;
+      const px = Number(parts[0]), py = Number(parts[1]);
+      if (px < 0 || py < 0) {
+        setHoverTarget(null);
+        return;
+      }
+      const dpr = window.devicePixelRatio || 1;
+      const hit = document.elementFromPoint(px / dpr, py / dpr);
+      setHoverTarget(hit ? hit.closest('.interactive') : null);
+    });
+  }
 
   // Web Audio 音频引擎
   let ctx = null, gainNode = null, bassFilter = null, trebleFilter = null;
